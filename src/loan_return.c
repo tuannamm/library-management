@@ -47,24 +47,24 @@ void lap_phieu_tra_sach() {
     // Tìm phiếu mượn của độc giả
     int found = 0;
     for (int i = 0; i < tong_so_luong_phieu_muon; i++) {
-        if (strcmp(phieu_muon_cmnd_at(i), cmnd) == 0) {
+        if (strcmp(g_phieu_muon[i].cmnd, cmnd) == 0) {
             printf("\n--- Phieu muon #%d ---\n", i + 1);
-            printf("Nguoi muon: %s (CMND: %s)\n", phieu_muon_ho_ten_at(i), phieu_muon_cmnd_at(i));
+            printf("Nguoi muon: %s (CMND: %s)\n", g_phieu_muon[i].ho_ten, g_phieu_muon[i].cmnd);
             printf("Ngay muon: %d/%d/%d\n",
-                   g_phieu_muon_ngay_muon[i],
-                   g_phieu_muon_thang_muon[i],
-                   g_phieu_muon_nam_muon[i]);
+                   g_phieu_muon[i].ngay_muon,
+                   g_phieu_muon[i].thang_muon,
+                   g_phieu_muon[i].nam_muon);
             printf("Ngay tra du kien: %d/%d/%d\n",
-                   g_phieu_muon_ngay_tra[i],
-                   g_phieu_muon_thang_tra[i],
-                   g_phieu_muon_nam_tra[i]);
-            printf("So sach muon: %d\n", g_phieu_muon_so_sach_muon[i]);
+                   g_phieu_muon[i].ngay_tra,
+                   g_phieu_muon[i].thang_tra,
+                   g_phieu_muon[i].nam_tra);
+            printf("So sach muon: %d\n", g_phieu_muon[i].so_sach_muon);
 
             // Hiển thị danh sách sách đã mượn
             printf("\nDanh sach sach:\n");
-            for (int j = 0; j < g_phieu_muon_so_sach_muon[i]; j++) {
-                char* isbn = index_isbn_trong_list_sach_muon(i, j);
-                int status = g_phieu_muon_trang_thai_sach[index_sach_trong_phieu_muon(i, j)];
+            for (int j = 0; j < g_phieu_muon[i].so_sach_muon; j++) {
+                char* isbn = g_phieu_muon[i].list_isbn[j];
+                int status = g_phieu_muon[i].trang_thai_sach[j];
 
                 if (status == 0) { // Chưa trả
                     printf("  %d. ISBN: %s [CHUA TRA]\n", j + 1, isbn);
@@ -89,25 +89,23 @@ void lap_phieu_tra_sach() {
             int tong_tien_phat = 0;
 
             // Xử lý từng sách
-            for (int j = 0; j < g_phieu_muon_so_sach_muon[i]; j++) {
-                int idx_status = index_sach_trong_phieu_muon(i, j);
-
-                if (g_phieu_muon_trang_thai_sach[idx_status] != 0) {
+            for (int j = 0; j < g_phieu_muon[i].so_sach_muon; j++) {
+                if (g_phieu_muon[i].trang_thai_sach[j] != 0) {
                     continue; // Đã xử lý rồi
                 }
 
-                printf("\nSach %d (ISBN: %s):\n", j + 1, index_isbn_trong_list_sach_muon(i, j));
+                printf("\nSach %d (ISBN: %s):\n", j + 1, g_phieu_muon[i].list_isbn[j]);
                 printf("1. Tra sach binh thuong\n");
                 printf("2. Sach bi mat\n");
                 int lua_chon = nhap_so_nguyen("Lua chon: ", 1, 2);
 
-                char* isbn = index_isbn_trong_list_sach_muon(i, j);
+                char* isbn = g_phieu_muon[i].list_isbn[j];
                 int index_sach = tim_sach_bang_ISBN(isbn);
 
                 if (lua_chon == 1) {
                     // Trả sách bình thường - kiểm tra trễ hạn
                     int tien_phat = tinh_tien_phat_tre_han(
-                        g_phieu_muon_ngay_tra[i], g_phieu_muon_thang_tra[i], g_phieu_muon_nam_tra[i],
+                        g_phieu_muon[i].ngay_tra, g_phieu_muon[i].thang_tra, g_phieu_muon[i].nam_tra,
                         ngay_tra_thuc_te, thang_tra_thuc_te, nam_tra_thuc_te
                     );
 
@@ -119,23 +117,23 @@ void lap_phieu_tra_sach() {
                     }
 
                     // Đánh dấu đã trả
-                    g_phieu_muon_trang_thai_sach[idx_status] = 1;
+                    g_phieu_muon[i].trang_thai_sach[j] = 1;
 
                     // Tăng số sách có sẵn
                     if (index_sach != -1) {
-                        g_sach_ban_sao_co_san[index_sach]++;
+                        g_sach[index_sach].ban_sao_co_san++;
                     }
 
                 } else if (lua_chon == 2) {
                     // Sách bị mất
                     if (index_sach != -1) {
-                        int tien_phat_mat = tinh_tien_phat_mat_sach(g_sach_gia[index_sach]);
+                        int tien_phat_mat = tinh_tien_phat_mat_sach(g_sach[index_sach].gia);
                         printf("  → Mat sach! Phat: %d dong (200%% gia sach)\n", tien_phat_mat);
                         tong_tien_phat += tien_phat_mat;
 
                         // Kiểm tra trễ hạn (nếu mất sách vẫn tính trễ)
                         int tien_phat_tre = tinh_tien_phat_tre_han(
-                            g_phieu_muon_ngay_tra[i], g_phieu_muon_thang_tra[i], g_phieu_muon_nam_tra[i],
+                            g_phieu_muon[i].ngay_tra, g_phieu_muon[i].thang_tra, g_phieu_muon[i].nam_tra,
                             ngay_tra_thuc_te, thang_tra_thuc_te, nam_tra_thuc_te
                         );
                         if (tien_phat_tre > 0) {
@@ -145,7 +143,7 @@ void lap_phieu_tra_sach() {
                     }
 
                     // Đánh dấu mất sách
-                    g_phieu_muon_trang_thai_sach[idx_status] = 2;
+                    g_phieu_muon[i].trang_thai_sach[j] = 2;
                 }
             }
 
@@ -155,6 +153,9 @@ void lap_phieu_tra_sach() {
 
             tong_so_luong_phieu_tra++;
             found = 1;
+
+            luu_phieu_muon_vao_file("loans.dat");
+            luu_sach_vao_file("books.dat");
             break;
         }
     }

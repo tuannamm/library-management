@@ -6,33 +6,27 @@
 
 #define MAX_SO_LUONG_PHIEU_MUON 2000
 #define MAX_SO_LUONG_PHIEU_TRA 2000
+#define MAX_SACH_MOT_PHIEU 5
 
-#define LENGTH_NGAY_MUON 10
-#define LENGTH_THANG_MUON 10
-#define LENGTH_NAM_MUON 10
-#define LENGTH_NGAY_TRA 10
-#define LENGTH_THANG_TRA 10
-#define LENGTH_NAM_TRA 10
+typedef struct {
+    char cmnd[LENGTH_CMND];
+    char ho_ten[LENGTH_HO_VA_TEN];
+    int ngay_muon;
+    int thang_muon;
+    int nam_muon;
+    int ngay_tra;
+    int thang_tra;
+    int nam_tra;
+    int so_sach_muon;
+    char list_isbn[MAX_SACH_MOT_PHIEU][LENGTH_ISBN];
+    char trang_thai_sach[MAX_SACH_MOT_PHIEU]; // 0=chua tra, 1=da tra, 2=mat sach
+} Loan;
 
 extern int tong_so_luong_phieu_muon;
 extern int tong_so_luong_phieu_tra;
+extern Loan g_phieu_muon[MAX_SO_LUONG_PHIEU_MUON];
 
-extern char g_phieu_muon_doc_gia_ho_ten[MAX_SO_LUONG_PHIEU_MUON * LENGTH_HO_VA_TEN];
-extern char g_phieu_muon_doc_gia_cmnd[MAX_SO_LUONG_PHIEU_MUON * LENGTH_CMND]; 
-extern int g_phieu_muon_ngay_muon[MAX_SO_LUONG_PHIEU_MUON * LENGTH_NAM_MUON];
-extern int g_phieu_muon_thang_muon[MAX_SO_LUONG_PHIEU_MUON * LENGTH_THANG_MUON];
-extern int g_phieu_muon_nam_muon[MAX_SO_LUONG_PHIEU_MUON * LENGTH_NAM_MUON];
-extern int g_phieu_muon_ngay_tra[MAX_SO_LUONG_PHIEU_MUON * LENGTH_NGAY_TRA];
-extern int g_phieu_muon_thang_tra[MAX_SO_LUONG_PHIEU_MUON * LENGTH_THANG_TRA];
-extern int g_phieu_muon_nam_tra[MAX_SO_LUONG_PHIEU_MUON * LENGTH_NAM_TRA];
-extern int g_phieu_muon_so_sach_muon[MAX_SO_LUONG_PHIEU_MUON];
-extern char g_phieu_muon_list_isbn[MAX_SO_LUONG_PHIEU_MUON * 5 * LENGTH_ISBN];
-extern char g_phieu_muon_trang_thai_sach[MAX_SO_LUONG_PHIEU_MUON * 5];
-
-// function xác định vị trí của isbn trong list isbn sách mượn
-char* index_isbn_trong_list_sach_muon(int index_phieu_muon, int index_isbn_trong_list_sach_muon);
-
-char* phieu_muon_cmnd_at(int index);
-char* phieu_muon_ho_ten_at(int index);
+int luu_phieu_muon_vao_file(const char* filename);
+int doc_phieu_muon_tu_file(const char* filename);
 
 #endif
