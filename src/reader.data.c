@@ -1,86 +1,63 @@
 #include <string.h>
+#include <stdio.h>
 
 #include "reader.data.h"
 
 int tong_so_luong_doc_gia = 0;
-
-char g_doc_gia_ma[MAX_SO_LUONG_DOC_GIA * LENGTH_MA_DOC_GIA];
-char g_doc_gia_hoten[MAX_SO_LUONG_DOC_GIA * LENGTH_HO_VA_TEN]; 
-char g_doc_gia_cmnd[MAX_SO_LUONG_DOC_GIA * LENGTH_CMND];
-int g_doc_gia_ngay_sinh[MAX_SO_LUONG_DOC_GIA * LENGTH_DATE_OF_BIRTH];
-int g_doc_gia_thang_sinh[MAX_SO_LUONG_DOC_GIA * LENGTH_MONTH_OF_BIRTH];
-int g_doc_gia_nam_sinh[MAX_SO_LUONG_DOC_GIA * LENGTH_YEAR_OF_BIRTH];
-char g_doc_gia_gioi_tinh[MAX_SO_LUONG_DOC_GIA * LENGTH_GIOI_TINH];
-char g_doc_gia_email[MAX_SO_LUONG_DOC_GIA * LENGTH_EMAIL];
-char g_doc_gia_dia_chi[MAX_SO_LUONG_DOC_GIA * LENGTH_DIA_CHI];
-int g_doc_gia_ngay_lap_the[MAX_SO_LUONG_DOC_GIA * LENGTH_NGAY_LAP_THE];
-int g_doc_gia_thang_lap_the[MAX_SO_LUONG_DOC_GIA * LENGTH_THANG_LAP_THE];
-int g_doc_gia_nam_lap_the[MAX_SO_LUONG_DOC_GIA * LENGTH_NAM_LAP_THE];
-int g_doc_gia_ngay_het_han_the[MAX_SO_LUONG_DOC_GIA * LENGTH_NGAY_HET_HAN_THE];
-int g_doc_gia_thang_het_han_the[MAX_SO_LUONG_DOC_GIA * LENGTH_THANG_HET_HAN_THE];
-int g_doc_gia_nam_het_han_the[MAX_SO_LUONG_DOC_GIA * LENGTH_NAM_HET_HAN_THE];
+Reader g_doc_gia[MAX_SO_LUONG_DOC_GIA];
 
 void khoi_tao_du_lieu_reader() {
-    tong_so_luong_doc_gia = 10;
+    if (doc_doc_gia_tu_file("readers.dat") == 0) {
+        tong_so_luong_doc_gia = 0;
+    }
 }
 
-char* ma_doc_gia_at(int index) {
-    return &g_doc_gia_ma[index * LENGTH_MA_DOC_GIA];
+int luu_doc_gia_vao_file(const char* filename) {
+    FILE* file = fopen(filename, "wb");
+    if (file == NULL) {
+        printf("Loi: Khong the mo file %s de ghi\n", filename);
+        return 0;
+    }
+
+    if (fwrite(&tong_so_luong_doc_gia, sizeof(int), 1, file) != 1) {
+        printf("Loi: Khong the ghi so luong doc gia\n");
+        fclose(file);
+        return 0;
+    }
+
+    if (fwrite(g_doc_gia, sizeof(Reader), tong_so_luong_doc_gia, file) != tong_so_luong_doc_gia) {
+        printf("Loi: Khong the ghi du lieu doc gia\n");
+        fclose(file);
+        return 0;
+    }
+
+    fclose(file);
+    return 1;
 }
 
-char* ho_va_ten_at(int index) {
-    return &g_doc_gia_hoten[index * LENGTH_HO_VA_TEN];
-}
+int doc_doc_gia_tu_file(const char* filename) {
+    FILE* file = fopen(filename, "rb");
+    if (file == NULL) {
+        return 0;
+    }
 
-char* cmnd_at(int index) {
-    return &g_doc_gia_cmnd[index * LENGTH_CMND];
-}
+    if (fread(&tong_so_luong_doc_gia, sizeof(int), 1, file) != 1) {
+        fclose(file);
+        return 0;
+    }
 
-int* ngay_sinh_at(int index) {
-    return &g_doc_gia_ngay_sinh[index * LENGTH_DATE_OF_BIRTH];
-}
+    if (tong_so_luong_doc_gia < 0 || tong_so_luong_doc_gia > MAX_SO_LUONG_DOC_GIA) {
+        printf("Loi: So luong doc gia khong hop le trong file\n");
+        fclose(file);
+        return 0;
+    }
 
-int* thang_sinh_at(int index) {
-    return &g_doc_gia_thang_sinh[index * LENGTH_MONTH_OF_BIRTH];
-}
+    if (fread(g_doc_gia, sizeof(Reader), tong_so_luong_doc_gia, file) != tong_so_luong_doc_gia) {
+        printf("Loi: Khong the doc du lieu doc gia\n");
+        fclose(file);
+        return 0;
+    }
 
-int* nam_sinh_at(int index) {
-    return &g_doc_gia_nam_sinh[index * LENGTH_YEAR_OF_BIRTH];
+    fclose(file);
+    return 1;
 }
-
-char* gioi_tinh_at(int index) {
-    return &g_doc_gia_gioi_tinh[index * LENGTH_GIOI_TINH];
-}
-
-char* email_at(int index) {
-    return &g_doc_gia_email[index * LENGTH_EMAIL];
-}
-
-char* dia_chi_at(int index) {
-    return &g_doc_gia_dia_chi[index * LENGTH_DIA_CHI];
-}
-
-int* ngay_lap_the_at(int index) {
-    return &g_doc_gia_ngay_lap_the[index * LENGTH_NGAY_LAP_THE];
-}
-
-int* thang_lap_the_at(int index) {
-    return &g_doc_gia_thang_lap_the[index * LENGTH_THANG_LAP_THE];
-}
-
-int* nam_lap_the_at(int index) {
-    return &g_doc_gia_nam_lap_the[index * LENGTH_NAM_LAP_THE];
-}
-
-int *ngay_het_han_the_at(int index) {
-    return &g_doc_gia_ngay_het_han_the[index * LENGTH_NGAY_HET_HAN_THE];
-}
-
-int *thang_het_han_the_at(int index) {
-    return &g_doc_gia_thang_het_han_the[index * LENGTH_THANG_HET_HAN_THE];
-}
-
-int *nam_het_han_the_at(int index) {
-    return &g_doc_gia_nam_het_han_the[index * LENGTH_NAM_HET_HAN_THE];
-}
-

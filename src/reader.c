@@ -7,15 +7,15 @@
 void print_doc_gia_theo_hang(int i) {
     printf("👤 DOC GIA #%d\n", i + 1);
     printf("──────────────────────────────────────────────────────────────\n");
-    printf("  Ma doc gia      : %s\n", ma_doc_gia_at(i));
-    printf("  Ho va ten       : %s\n", ho_va_ten_at(i));
-    printf("  CMND            : %s\n", cmnd_at(i));
-    printf("  Ngay sinh       : %d-%d-%d\n", g_doc_gia_ngay_sinh[i], g_doc_gia_thang_sinh[i], g_doc_gia_nam_sinh[i]);
-    printf("  Gioi tinh       : %s\n", gioi_tinh_at(i));
-    printf("  Email           : %s\n", email_at(i));
-    printf("  Dia chi         : %s\n", dia_chi_at(i));
-    printf("  Ngay lap the    : %d-%d-%d\n", g_doc_gia_ngay_lap_the[i], g_doc_gia_thang_lap_the[i], g_doc_gia_nam_lap_the[i]);
-    printf("  Ngay het han the: %d-%d-%d\n", g_doc_gia_ngay_het_han_the[i], g_doc_gia_thang_het_han_the[i], g_doc_gia_nam_het_han_the[i]);
+    printf("  Ma doc gia      : %s\n", g_doc_gia[i].ma_doc_gia);
+    printf("  Ho va ten       : %s\n", g_doc_gia[i].ho_va_ten);
+    printf("  CMND            : %s\n", g_doc_gia[i].cmnd);
+    printf("  Ngay sinh       : %d-%d-%d\n", g_doc_gia[i].ngay_sinh, g_doc_gia[i].thang_sinh, g_doc_gia[i].nam_sinh);
+    printf("  Gioi tinh       : %s\n", g_doc_gia[i].gioi_tinh);
+    printf("  Email           : %s\n", g_doc_gia[i].email);
+    printf("  Dia chi         : %s\n", g_doc_gia[i].dia_chi);
+    printf("  Ngay lap the    : %d-%d-%d\n", g_doc_gia[i].ngay_lap_the, g_doc_gia[i].thang_lap_the, g_doc_gia[i].nam_lap_the);
+    printf("  Ngay het han the: %d-%d-%d\n", g_doc_gia[i].ngay_het_han_the, g_doc_gia[i].thang_het_han_the, g_doc_gia[i].nam_het_han_the);
     printf("──────────────────────────────────────────────────────────────\n\n");
 }
 
@@ -71,31 +71,33 @@ int them_doc_gia() {
     nhap_ngay_thang_nam("Ngay thang nam het han the: ", &ngay_het_han_the, &thang_het_han_the, &nam_het_han_the);
 
     int i = tong_so_luong_doc_gia;
-    luu_du_lieu_vao_vung_nho(ma_doc_gia_at(i), ma_doc_gia);
-    luu_du_lieu_vao_vung_nho(ho_va_ten_at(i), ho_va_ten);
-    luu_du_lieu_vao_vung_nho(cmnd_at(i), cmnd);
-    g_doc_gia_ngay_sinh[i] = ngay_sinh;
-    g_doc_gia_thang_sinh[i] = thang_sinh;
-    g_doc_gia_nam_sinh[i] = nam_sinh;
-    luu_du_lieu_vao_vung_nho(gioi_tinh_at(i), gioi_tinh);
-    luu_du_lieu_vao_vung_nho(email_at(i), email);
-    luu_du_lieu_vao_vung_nho(dia_chi_at(i), dia_chi);
-    g_doc_gia_ngay_lap_the[i] = ngay_lap_the;
-    g_doc_gia_thang_lap_the[i] = thang_lap_the;
-    g_doc_gia_nam_lap_the[i] = nam_lap_the;
-    g_doc_gia_ngay_het_han_the[i] = ngay_het_han_the;
-    g_doc_gia_thang_het_han_the[i] = thang_het_han_the;
-    g_doc_gia_nam_het_han_the[i] = nam_het_han_the;
+    strcpy(g_doc_gia[i].ma_doc_gia, ma_doc_gia);
+    strcpy(g_doc_gia[i].ho_va_ten, ho_va_ten);
+    strcpy(g_doc_gia[i].cmnd, cmnd);
+    g_doc_gia[i].ngay_sinh = ngay_sinh;
+    g_doc_gia[i].thang_sinh = thang_sinh;
+    g_doc_gia[i].nam_sinh = nam_sinh;
+    strcpy(g_doc_gia[i].gioi_tinh, gioi_tinh);
+    strcpy(g_doc_gia[i].email, email);
+    strcpy(g_doc_gia[i].dia_chi, dia_chi);
+    g_doc_gia[i].ngay_lap_the = ngay_lap_the;
+    g_doc_gia[i].thang_lap_the = thang_lap_the;
+    g_doc_gia[i].nam_lap_the = nam_lap_the;
+    g_doc_gia[i].ngay_het_han_the = ngay_het_han_the;
+    g_doc_gia[i].thang_het_han_the = thang_het_han_the;
+    g_doc_gia[i].nam_het_han_the = nam_het_han_the;
 
     tong_so_luong_doc_gia++;
     printf("\n\nThem doc gia vao thu vien thanh cong!\n\n");
+
+    luu_doc_gia_vao_file("readers.dat");
     return 1;
 }
 
 int tim_doc_gia_by_ma(const char* ma_doc_gia) {
     int i;
     for (i = 0; i < tong_so_luong_doc_gia; i++) {
-        if(strcmp(ma_doc_gia_at(i), ma_doc_gia) == 0) {
+        if(strcmp(g_doc_gia[i].ma_doc_gia, ma_doc_gia) == 0) {
             return i;
         }
     }
@@ -105,7 +107,7 @@ int tim_doc_gia_by_ma(const char* ma_doc_gia) {
 int tim_doc_gia_by_cmnd(const char* cmnd) {
     int i;
     for (i = 0; i < tong_so_luong_doc_gia; i++) {
-        if(strcmp(cmnd_at(i), cmnd) == 0) {
+        if(strcmp(g_doc_gia[i].cmnd, cmnd) == 0) {
             return i;
         }
     }
@@ -121,7 +123,7 @@ int validate_ma_doc_gia(const char* ma_doc_gia) {
         printf("Vui long nhap ma doc gia khac.\n");
         printf("------------------------------\n");
         return 0;
-    } 
+    }
     return 1;
 }
 
@@ -135,31 +137,18 @@ void xoa_doc_gia_bang_cmnd() {
     }
     int i;
     for (i = index_cua_doc_gia + 1; i < tong_so_luong_doc_gia; i++) {
-        int index_moi = i - 1;
-        luu_du_lieu_vao_vung_nho(ma_doc_gia_at(index_moi), ma_doc_gia_at(i));
-        luu_du_lieu_vao_vung_nho(ho_va_ten_at(index_moi), ho_va_ten_at(i));
-        luu_du_lieu_vao_vung_nho(cmnd_at(index_moi), cmnd_at(i));
-        g_doc_gia_ngay_sinh[index_moi] = g_doc_gia_ngay_sinh[i];
-        g_doc_gia_thang_sinh[index_moi] = g_doc_gia_thang_sinh[i];
-        g_doc_gia_nam_sinh[index_moi] = g_doc_gia_nam_sinh[i];
-        luu_du_lieu_vao_vung_nho(gioi_tinh_at(index_moi), gioi_tinh_at(i));
-        luu_du_lieu_vao_vung_nho(email_at(index_moi), email_at(i));
-        luu_du_lieu_vao_vung_nho(dia_chi_at(index_moi), dia_chi_at(i));
-        g_doc_gia_ngay_lap_the[index_moi] = g_doc_gia_ngay_lap_the[i];
-        g_doc_gia_thang_lap_the[index_moi] = g_doc_gia_thang_lap_the[i];
-        g_doc_gia_nam_lap_the[index_moi] = g_doc_gia_nam_lap_the[i];
-        g_doc_gia_ngay_het_han_the[index_moi] = g_doc_gia_ngay_het_han_the[i];
-        g_doc_gia_thang_het_han_the[index_moi] = g_doc_gia_thang_het_han_the[i];
-        g_doc_gia_nam_het_han_the[index_moi] = g_doc_gia_nam_het_han_the[i];
+        g_doc_gia[i - 1] = g_doc_gia[i];
     }
     tong_so_luong_doc_gia--;
     printf("\nDa xoa doc gia CMND %s thanh cong\n\n", cmnd);
+
+    luu_doc_gia_vao_file("readers.dat");
 }
 
 int tim_doc_gia_by_ho_va_ten(const char* ho_va_ten) {
     int i;
     for (i = 0; i < tong_so_luong_doc_gia; i++) {
-        if (strcmp(ho_va_ten_at(i), ho_va_ten) == 0) {
+        if (strcmp(g_doc_gia[i].ho_va_ten, ho_va_ten) == 0) {
             return i;
         }
     }
@@ -173,7 +162,7 @@ void tim_doc_gia_bang_cmnd() {
     if (index_cua_doc_gia == -1) {
         printf("Khong tim thay doc gia voi CMND.\n");
         return;
-    }    
+    }
     print_doc_gia_theo_hang(index_cua_doc_gia);
 }
 
@@ -202,48 +191,50 @@ void cap_nhat_doc_gia() {
     if (option == 1) {
         char ho_va_ten[LENGTH_HO_VA_TEN];
         nhap_chuoi("Ho va ten moi: ", ho_va_ten, LENGTH_HO_VA_TEN);
-        luu_du_lieu_vao_vung_nho(ho_va_ten_at(index_cua_doc_gia), ho_va_ten);
+        strcpy(g_doc_gia[index_cua_doc_gia].ho_va_ten, ho_va_ten);
     }
     if (option == 2) {
         char cmnd_moi[LENGTH_CMND];
         nhap_chuoi("CMND moi: ", cmnd_moi, LENGTH_CMND);
-        luu_du_lieu_vao_vung_nho(cmnd_at(index_cua_doc_gia), cmnd_moi);
+        strcpy(g_doc_gia[index_cua_doc_gia].cmnd, cmnd_moi);
     }
     if (option == 3) {
         int ngay_sinh, thang_sinh, nam_sinh;
         nhap_ngay_thang_nam("Ngay thang nam sinh moi ", &ngay_sinh, &thang_sinh, &nam_sinh);
-        g_doc_gia_ngay_sinh[index_cua_doc_gia] = ngay_sinh;
-        g_doc_gia_thang_sinh[index_cua_doc_gia] = thang_sinh;
-        g_doc_gia_nam_sinh[index_cua_doc_gia] = nam_sinh;
+        g_doc_gia[index_cua_doc_gia].ngay_sinh = ngay_sinh;
+        g_doc_gia[index_cua_doc_gia].thang_sinh = thang_sinh;
+        g_doc_gia[index_cua_doc_gia].nam_sinh = nam_sinh;
     }
     if (option == 4) {
         char gioi_tinh[LENGTH_GIOI_TINH];
         nhap_chuoi("Gioi tinh moi: ", gioi_tinh, LENGTH_GIOI_TINH);
-        luu_du_lieu_vao_vung_nho(gioi_tinh_at(index_cua_doc_gia), gioi_tinh);
+        strcpy(g_doc_gia[index_cua_doc_gia].gioi_tinh, gioi_tinh);
     }
     if (option == 5) {
         char email[LENGTH_EMAIL];
         nhap_chuoi("Email moi: ", email, LENGTH_EMAIL);
-        luu_du_lieu_vao_vung_nho(email_at(index_cua_doc_gia), email);
+        strcpy(g_doc_gia[index_cua_doc_gia].email, email);
     }
     if (option == 6) {
         char dia_chi[LENGTH_DIA_CHI];
         nhap_chuoi("Dia chi moi: ", dia_chi, LENGTH_DIA_CHI);
-        luu_du_lieu_vao_vung_nho(dia_chi_at(index_cua_doc_gia), dia_chi);
+        strcpy(g_doc_gia[index_cua_doc_gia].dia_chi, dia_chi);
     }
     if (option == 7) {
         int ngay_lap_the, thang_lap_the, nam_lap_the;
         nhap_ngay_thang_nam("Ngay thang nam lap the moi: ", &ngay_lap_the, &thang_lap_the, &nam_lap_the);
-        g_doc_gia_ngay_lap_the[index_cua_doc_gia] = ngay_lap_the;
-        g_doc_gia_thang_lap_the[index_cua_doc_gia] = thang_lap_the;
-        g_doc_gia_nam_lap_the[index_cua_doc_gia] = nam_lap_the;
+        g_doc_gia[index_cua_doc_gia].ngay_lap_the = ngay_lap_the;
+        g_doc_gia[index_cua_doc_gia].thang_lap_the = thang_lap_the;
+        g_doc_gia[index_cua_doc_gia].nam_lap_the = nam_lap_the;
     }
     if (option == 8) {
         int ngay_het_han_the, thang_het_han_the, nam_het_han_the;
         nhap_ngay_thang_nam("Ngay thang nam het han the moi: ", &ngay_het_han_the, &thang_het_han_the, &nam_het_han_the);
-        g_doc_gia_ngay_het_han_the[index_cua_doc_gia] = ngay_het_han_the;
-        g_doc_gia_thang_het_han_the[index_cua_doc_gia] = thang_het_han_the;
-        g_doc_gia_nam_het_han_the[index_cua_doc_gia] = nam_het_han_the;
+        g_doc_gia[index_cua_doc_gia].ngay_het_han_the = ngay_het_han_the;
+        g_doc_gia[index_cua_doc_gia].thang_het_han_the = thang_het_han_the;
+        g_doc_gia[index_cua_doc_gia].nam_het_han_the = nam_het_han_the;
     }
     printf("\nDa cap nhat thong tin doc gia CMND %s thanh cong\n\n", cmnd);
+
+    luu_doc_gia_vao_file("readers.dat");
 }
