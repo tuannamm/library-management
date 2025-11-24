@@ -82,6 +82,8 @@ int main() {
     khoi_tao_du_lieu_book();
     khoi_tao_du_lieu_reader();
 
+    doc_phieu_muon_tu_file("loans.dat");
+
     while(1) {
         printf("\n===== QUAN LI THU VIEN =====\n");
         printf("1. Quan li doc gia\n");
@@ -94,7 +96,7 @@ int main() {
         int c = nhap_so_nguyen("Chon : ", 0, 5);
         if (c == 1) menu_quan_ly_doc_gia();
         if (c == 2) menu_quan_ly_sach();
-        if (c == 3) lap_phieu_muon_sach();        
+        if (c == 3) lap_phieu_muon_sach();
         if (c == 4) lap_phieu_tra_sach();
         if (c == 5) menu_stats();
         if (c == 0) return 0;
