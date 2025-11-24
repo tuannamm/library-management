@@ -7,15 +7,15 @@
 void print_sach_theo_hang(int i) {
     printf("📘 SÁCH #%d\n", i + 1);
     printf("──────────────────────────────────────────────────────────────\n");
-    printf("  ISBN          : %s\n", isbn_sach_at(i));
-    printf("  Tiêu đề       : %s\n", tieu_de_sach_at(i));
-    printf("  Tác giả       : %s\n", tac_gia_sach_at(i));
-    printf("  Nhà xuất bản  : %s\n", nxb_sach_at(i));
-    printf("  Năm xuất bản  : %d\n", g_sach_nam_xuat_ban[i]);
-    printf("  Thể loại      : %s\n", the_loai_sach_at(i));
-    printf("  Giá bán       : %d VND\n", g_sach_gia[i]);
-    printf("  Tổng số lượng : %d\n", g_sach_ban_sao[i]);
-    printf("  Còn lại       : %d\n", g_sach_ban_sao_co_san[i]);
+    printf("  ISBN          : %s\n", g_sach[i].isbn);
+    printf("  Tiêu đề       : %s\n", g_sach[i].tieu_de);
+    printf("  Tác giả       : %s\n", g_sach[i].tac_gia);
+    printf("  Nhà xuất bản  : %s\n", g_sach[i].nxb);
+    printf("  Năm xuất bản  : %d\n", g_sach[i].nam_xuat_ban);
+    printf("  Thể loại      : %s\n", g_sach[i].the_loai);
+    printf("  Giá bán       : %d VND\n", g_sach[i].gia);
+    printf("  Tổng số lượng : %d\n", g_sach[i].ban_sao);
+    printf("  Còn lại       : %d\n", g_sach[i].ban_sao_co_san);
     printf("──────────────────────────────────────────────────────────────\n\n");
 }
 
@@ -57,20 +57,23 @@ int them_sach() {
     int gia = nhap_so_nguyen("Gia: ", 0, 999999999);
     int so_luong = nhap_so_nguyen("So luong: ", 0, 99999999);
 
-    // lưu từng mục thông tin của sách vào array chứa dữ liệu của từng loại
+    // lưu từng mục thông tin của sách vào struct
     int i = tong_so_luong_sach;
-    luu_du_lieu_vao_vung_nho(isbn_sach_at(i), isbn);
-    luu_du_lieu_vao_vung_nho(tieu_de_sach_at(i), tieu_de);
-    luu_du_lieu_vao_vung_nho(tac_gia_sach_at(i), tac_gia);
-    luu_du_lieu_vao_vung_nho(nxb_sach_at(i), nha_xuat_ban);
-    luu_du_lieu_vao_vung_nho(the_loai_sach_at(i), the_loai);
-    g_sach_nam_xuat_ban[i] = year;
-    g_sach_gia[i] = gia;
-    g_sach_ban_sao[i] = so_luong;
-    g_sach_ban_sao_co_san[i] = so_luong;
+    strcpy(g_sach[i].isbn, isbn);
+    strcpy(g_sach[i].tieu_de, tieu_de);
+    strcpy(g_sach[i].tac_gia, tac_gia);
+    strcpy(g_sach[i].nxb, nha_xuat_ban);
+    strcpy(g_sach[i].the_loai, the_loai);
+    g_sach[i].nam_xuat_ban = year;
+    g_sach[i].gia = gia;
+    g_sach[i].ban_sao = so_luong;
+    g_sach[i].ban_sao_co_san = so_luong;
 
     tong_so_luong_sach++;
     printf("Them sach vao thu vien thanh cong!\n\n");
+
+    // Save to file after adding
+    luu_sach_vao_file("books.dat");
     return 1;
 
 }
@@ -85,21 +88,15 @@ void xoa_sach() {
     }
     int i;
     for (i = index_cua_sach + 1; i < tong_so_luong_sach; i++) {
-        int index_moi = i - 1;
-        luu_du_lieu_vao_vung_nho(isbn_sach_at(index_moi), isbn_sach_at(i));
-        luu_du_lieu_vao_vung_nho(tieu_de_sach_at(index_moi), tieu_de_sach_at(i));
-        luu_du_lieu_vao_vung_nho(tac_gia_sach_at(index_moi), tac_gia_sach_at(i));
-        luu_du_lieu_vao_vung_nho(nxb_sach_at(index_moi), nxb_sach_at(i));
-        luu_du_lieu_vao_vung_nho(the_loai_sach_at(index_moi), the_loai_sach_at(i));
-        g_sach_nam_xuat_ban[index_moi] = g_sach_nam_xuat_ban[i];
-        g_sach_gia[index_moi] = g_sach_gia[i];
-        g_sach_ban_sao[index_moi] = g_sach_ban_sao[i];
-        g_sach_ban_sao_co_san[index_moi] = g_sach_ban_sao_co_san[i];
+        g_sach[i - 1] = g_sach[i];
     }
     tong_so_luong_sach--;
     printf("\nDa xoa sach isbn %s thanh cong\n\n", isbn);
 
-} 
+    // Save to file after deleting
+    luu_sach_vao_file("books.dat");
+
+}
 
 void cap_nhat_sach() {
     char isbn[LENGTH_ISBN];
@@ -116,37 +113,40 @@ void cap_nhat_sach() {
     if (option == 1) {
         char tieu_de_moi[LENGTH_TIEU_DE];
         nhap_chuoi("Tieu de moi: ", tieu_de_moi, LENGTH_TIEU_DE );
-        luu_du_lieu_vao_vung_nho(tieu_de_sach_at(index_cua_sach), tieu_de_moi);
+        strcpy(g_sach[index_cua_sach].tieu_de, tieu_de_moi);
     }
     if (option == 2) {
         char tac_gia_moi[LENGTH_TAC_GIA];
         nhap_chuoi("Tac gia moi: ", tac_gia_moi, LENGTH_TAC_GIA);
-        luu_du_lieu_vao_vung_nho(tac_gia_sach_at(index_cua_sach), tac_gia_moi);
+        strcpy(g_sach[index_cua_sach].tac_gia, tac_gia_moi);
     }
     if (option == 3) {
         char nxb_moi[LENGTH_NXB];
         nhap_chuoi("Nha xuat ban moi: ", nxb_moi, LENGTH_NXB);
-        luu_du_lieu_vao_vung_nho(nxb_sach_at(index_cua_sach), nxb_moi);
+        strcpy(g_sach[index_cua_sach].nxb, nxb_moi);
     }
     if (option == 4) {
-        char nam_xuat_ban_moi[LENGTH_NXB];
-        nhap_chuoi("Nam xuat ban moi: ", nam_xuat_ban_moi, LENGTH_NXB);
+        int nam_xuat_ban_moi = nhap_so_nguyen("Nam xuat ban moi: ", 1, 9999);
+        g_sach[index_cua_sach].nam_xuat_ban = nam_xuat_ban_moi;
     }
     if (option == 5) {
         char the_loai_moi[LENGTH_THE_LOAI];
         chon_the_loai_sach(the_loai_moi);
-        luu_du_lieu_vao_vung_nho(the_loai_sach_at(index_cua_sach), the_loai_moi);
+        strcpy(g_sach[index_cua_sach].the_loai, the_loai_moi);
     }
     if (option == 6) {
         int gia_moi = nhap_so_nguyen("Gia moi: ", 0, 999999999);
-        g_sach_gia[index_cua_sach] = gia_moi;
+        g_sach[index_cua_sach].gia = gia_moi;
     }
     if (option == 7) {
         int so_luong_moi = nhap_so_nguyen("So luong moi: ", 0, 99999999);
-        g_sach_ban_sao[index_cua_sach] = so_luong_moi;
+        g_sach[index_cua_sach].ban_sao = so_luong_moi;
         cap_nhat_so_luong_sach_co_san(index_cua_sach);
     }
     printf("\nDa cap nhat sach isbn %s thanh cong\n\n", isbn);
+
+    // Save to file after updating
+    luu_sach_vao_file("books.dat");
 }
 
 void tim_sach_theo_ISBN() {
@@ -174,7 +174,7 @@ void tim_sach_theo_tieu_de() {
 int tim_sach_bang_ISBN(const char* isbn) {
     int i;
     for (i = 0; i < tong_so_luong_sach; i++) {
-        if (strcmp(isbn_sach_at(i), isbn) == 0) {
+        if (strcmp(g_sach[i].isbn, isbn) == 0) {
             return i;
         }
     }
@@ -184,7 +184,7 @@ int tim_sach_bang_ISBN(const char* isbn) {
 int tim_sach_bang_tieu_de(const char* tieu_de) {
     int i;
        for (i = 0; i < tong_so_luong_sach; i++) {
-        if (strcmp(tieu_de_sach_at(i), tieu_de) == 0) {
+        if (strcmp(g_sach[i].tieu_de, tieu_de) == 0) {
             return i;
         }
     }
@@ -205,11 +205,11 @@ int validate_sach_by_isbn(const char* isbn) {
 }
 
 void cap_nhat_so_luong_sach_co_san(int index) {
-    int tong_so_luong_sach_hien_tai = g_sach_ban_sao[index];
-    int tong_so_luong_sach_co_san_hien_tai = g_sach_ban_sao_co_san[index];
+    int tong_so_luong_sach_hien_tai = g_sach[index].ban_sao;
+    int tong_so_luong_sach_co_san_hien_tai = g_sach[index].ban_sao_co_san;
 
     int chenh_lech = tong_so_luong_sach_hien_tai - tong_so_luong_sach_co_san_hien_tai;
-    g_sach_ban_sao_co_san[index] = chenh_lech;
+    g_sach[index].ban_sao_co_san = chenh_lech;
 }
 
 void chon_the_loai_sach(char* the_loai_output) {
@@ -224,9 +224,9 @@ void chon_the_loai_sach(char* the_loai_output) {
     printf("8. AI/Machine Learning (Tri tue nhan tao)\n");
     printf("9. Mobile Development (Phat trien ung dung di dong)\n");
     printf("10. Other (Khac)\n");
-    
+
     int choice = nhap_so_nguyen("Chon the loai (1-10): ", 1, 10);
-    
+
     switch (choice) {
         case 1:
             strcpy(the_loai_output, "Programming");

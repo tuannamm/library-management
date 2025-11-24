@@ -1,24 +1,16 @@
 #include <string.h>
+#include <stdio.h>
 
 #include "book.data.h"
 
-
 int tong_so_luong_sach = 0;
-
-char g_sach_isbn[MAX_SO_LUONG_SACH *  LENGTH_ISBN];
-char g_sach_tieu_de[MAX_SO_LUONG_SACH * LENGTH_TIEU_DE];
-char g_sach_tac_gia[MAX_SO_LUONG_SACH * LENGTH_TAC_GIA];
-char g_sach_nxb[MAX_SO_LUONG_SACH * LENGTH_NXB];
-char g_sach_the_loai[MAX_SO_LUONG_SACH * LENGTH_THE_LOAI];
-int  g_sach_nam_xuat_ban[MAX_SO_LUONG_SACH];
-int  g_sach_gia[MAX_SO_LUONG_SACH];
-int  g_sach_ban_sao[MAX_SO_LUONG_SACH];
-int  g_sach_ban_sao_co_san[MAX_SO_LUONG_SACH];
+Book g_sach[MAX_SO_LUONG_SACH];
 
 void khoi_tao_du_lieu_book() {
-    tong_so_luong_sach = 10;
-    init_sample_data();
-};
+    if (doc_sach_tu_file("books.dat") == 0) {
+        init_sample_data();
+    }
+}
 
 void init_sample_data() {
     struct {
@@ -42,40 +34,70 @@ void init_sample_data() {
         {"978-1-449-35818-8", "Eloquent JavaScript", "Marijn Haverbeke", "No Starch Press", 2014, "Web Development", 390000, 5},
         {"978-0-321-84268-8", "Growing Object-Oriented Software", "Steve Freeman, Nat Pryce", "Addison-Wesley", 2009, "Testing", 520000, 3}
     };
-    
+
     int so_sach_mau = sizeof(sach_mau) / sizeof(sach_mau[0]);
     int i;
     for (i = 0; i < so_sach_mau; i++) {
-        strcpy(isbn_sach_at(i), sach_mau[i].isbn);
-        strcpy(tieu_de_sach_at(i), sach_mau[i].tieu_de);
-        strcpy(tac_gia_sach_at(i), sach_mau[i].tac_gia);
-        strcpy(nxb_sach_at(i), sach_mau[i].nxb);
-        strcpy(the_loai_sach_at(i), sach_mau[i].the_loai);
-        g_sach_nam_xuat_ban[i] = sach_mau[i].nam_xuat_ban;
-        g_sach_gia[i] = sach_mau[i].gia;
-        g_sach_ban_sao[i] = sach_mau[i].so_luong;
-        g_sach_ban_sao_co_san[i] = sach_mau[i].so_luong;
+        strcpy(g_sach[i].isbn, sach_mau[i].isbn);
+        strcpy(g_sach[i].tieu_de, sach_mau[i].tieu_de);
+        strcpy(g_sach[i].tac_gia, sach_mau[i].tac_gia);
+        strcpy(g_sach[i].nxb, sach_mau[i].nxb);
+        strcpy(g_sach[i].the_loai, sach_mau[i].the_loai);
+        g_sach[i].nam_xuat_ban = sach_mau[i].nam_xuat_ban;
+        g_sach[i].gia = sach_mau[i].gia;
+        g_sach[i].ban_sao = sach_mau[i].so_luong;
+        g_sach[i].ban_sao_co_san = sach_mau[i].so_luong;
     }
-    
+
     tong_so_luong_sach = so_sach_mau;
-};
-
-char* isbn_sach_at(int index) {
-    return &g_sach_isbn[index * LENGTH_ISBN];
-};
-
-char* tieu_de_sach_at(int index) {
-    return &g_sach_tieu_de[index * LENGTH_TIEU_DE];
-} 
-
-char* tac_gia_sach_at(int index) {
-    return &g_sach_tac_gia[index * LENGTH_TAC_GIA];
 }
 
-char* nxb_sach_at(int index) {
-    return &g_sach_nxb[index * LENGTH_NXB];
+int luu_sach_vao_file(const char* filename) {
+    FILE* file = fopen(filename, "wb");
+    if (file == NULL) {
+        printf("Loi: Khong the mo file %s de ghi\n", filename);
+        return 0;
+    }
+
+    if (fwrite(&tong_so_luong_sach, sizeof(int), 1, file) != 1) {
+        printf("Loi: Khong the ghi so luong sach\n");
+        fclose(file);
+        return 0;
+    }
+
+    if (fwrite(g_sach, sizeof(Book), tong_so_luong_sach, file) != tong_so_luong_sach) {
+        printf("Loi: Khong the ghi du lieu sach\n");
+        fclose(file);
+        return 0;
+    }
+
+    fclose(file);
+    return 1;
 }
 
-char* the_loai_sach_at(int index) {
-    return &g_sach_the_loai[index * LENGTH_THE_LOAI];
+int doc_sach_tu_file(const char* filename) {
+    FILE* file = fopen(filename, "rb");
+    if (file == NULL) {
+        return 0;
+    }
+
+    if (fread(&tong_so_luong_sach, sizeof(int), 1, file) != 1) {
+        fclose(file);
+        return 0;
+    }
+
+    if (tong_so_luong_sach < 0 || tong_so_luong_sach > MAX_SO_LUONG_SACH) {
+        printf("Loi: So luong sach khong hop le trong file\n");
+        fclose(file);
+        return 0;
+    }
+
+    if (fread(g_sach, sizeof(Book), tong_so_luong_sach, file) != tong_so_luong_sach) {
+        printf("Loi: Khong the doc du lieu sach\n");
+        fclose(file);
+        return 0;
+    }
+
+    fclose(file);
+    return 1;
 }
